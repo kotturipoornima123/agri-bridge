@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketplace | AgriBridge</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            background-color: #f8fafc;
+        }
+
+        .market-header {
+            background: var(--white);
+            padding: 2rem 0;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 2rem;
+        }
+
+        .market-filters {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .filter-chip {
+            padding: 0.5rem 1rem;
+            border-radius: 2rem;
+            background: white;
+            border: 1px solid #cbd5e1;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .filter-chip.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .crop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            padding-bottom: 4rem;
+        }
+
+        .crop-card {
+            background: white;
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.2s;
+        }
+
+        .crop-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .crop-img {
+            height: 180px;
+            background-color: #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            font-size: 3rem;
+        }
+
+        .crop-details {
+            padding: 1.5rem;
+        }
+
+        .crop-price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0.5rem 0;
+        }
+
+        .trend-up {
+            color: #16a34a;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .trend-down {
+            color: #dc2626;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i data-lucide="sprout"></i>
+                <span>Agri<span style="color: var(--secondary);">Bridge</span></span>
+            </a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="#" class="active" style="color: var(--primary);">Marketplace</a>
+                <a href="ai-demo.html">AI Advisory</a>
+            </div>
+            <div class="nav-actions">
+                <a href="#" class="btn btn-primary"><i data-lucide="plus"></i> Sell Crop</a>
+            </div>
+        </div>
+    </nav>
+
+    <header class="market-header">
+        <div class="container">
+            <h1>Sell Your Harvest</h1>
+            <p style="color: var(--gray);">View current market demands. Sell directly to verified buyers at the best
+                price.</p>
+
+            <div class="market-filters">
+                <button class="filter-chip active" onclick="filterCrops('all', this)">All Demands</button>
+                <button class="filter-chip" onclick="filterCrops('vegetables', this)">Vegetables</button>
+                <button class="filter-chip" onclick="filterCrops('fruits', this)">Fruits</button>
+                <button class="filter-chip" onclick="filterCrops('grains', this)">Grains</button>
+                <button class="filter-chip" onclick="filterCrops('pulses', this)">Pulses</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="crop-grid" id="cropGrid">
+            <!-- Vegetables -->
+            <div class="crop-card" data-category="vegetables">
+                <div class="crop-img" style="background: white; padding: 0;">
+                    <img src="images/tomato.png" alt="Tomato" style="width: 100%; height: 100%; object-fit: contain;">
+                </div>
+                <div class="crop-details">
+                    <div style="display:flex; justify-content:space-between;">
+                        <h3>Tomato (Hybrid)</h3>
+                        <span class="trend-up"><i data-lucide="trending-up" size="16"></i> +5%</span>
+                    </div>
+                    <p style="color: var(--gray); font-size: 0.875rem;">Mandi: Kolar, KA</p>
+                    <div class="crop-price">₹2,500 <span style="font-size:1rem; color:var(--gray); font-weight:400;">/
+                            quintal</span></div>
+                    <button class="btn btn-primary" onclick="sellItem(this)" style="width:100%; margin-top:1rem;">Sell
+                        Now</button>
+                </div>
+            </div>
+
+            <div class="crop-card" data-category="vegetables">
+                <div class="crop-img" style="background: #fef3c7;">🧅</div>
+                <div class="crop-details">
+                    <div style="display:flex; justify-content:space-between;">
+                        <h3>Red Onion</h3>
+                        <span class="trend-down"><i data-lucide="trending-down" size="16"></i> -2%</span>
+                    </div>
+                    <p style="color: var(--gray); font-size: 0.875rem;">Mandi: Lasalgaon, MH</p>
+                    <div class="crop-price">₹1,800 <span style="font-size:1rem; color:var(--gray); font-weight:400;">/
+                            quintal</span></div>
+                    <button class="btn btn-primary" onclick="sellItem(this)" style="width:100%; margin-top:1rem;">Sell
+                        Now</button>
+                </div>
+            </div>
+
+            <div class="crop-card" data-category="vegetables">
+                <div class="crop-img" style="background: #ecfccb;">🥔</div>
+                <div class="crop-details">
+                    <div style="display:flex; justify-content:space-between;">
+                        <h3>Potato (Jyoti)</h3>
+                        <span class="trend-up"><i data-lucide="trending-up" size="16"></i> +3%</span>
+                    </div>
+                    <p style="color: var(--gray); font-size: 0.875rem;">Mandi: Agra, UP</p>
+                    <div class="crop-price">₹1,200 <span style="font-size:1rem; color:var(--gray); font-weight:400;">/
+                            quintal</span></div>
+                    <button class="btn btn-primary" onclick="sellItem(this)" style="width:100%; margin-top:1rem;">Sell
+                        Now</button>
+                </div>
+            </div>
+
+            <!-- Grains -->
+            <div class="crop-card" data-category="grains">
+                <div class="crop-img" style="background: white; padding: 0;">
+                    <img src="images/wheat.png" alt="Wheat" style="width: 100%; height: 100%; object-fit: contain;">
+                </div>
+                <div class="crop-details">
+                    <div style="display:flex; justify-content:space-between;">
+                        <h3>Wheat (Sharbati)</h3>
+                        <span class="trend-up"><i data-lucide="trending-up" size="16"></i> +1.5%</span>
+                    </div>
+                    <p style="color: var(--gray); font-size: 0.875rem;">Mandi: Indore, MP</p>
+                    <div class="crop-price">₹2,850 <span style="font-size:1rem; color:var(--gray); font-weight:400;">/
+                            quintal</span></div>
+                    <button class="btn btn-primary" onclick="sellItem(this)" style="width:100%; margin-top:1rem;">Sell
+                        Now</button>
+                </div>
+            </div>
+
+            <div class="crop-card" data-category="grains">
+                <div class="crop-img" style="background: #dcfce7;">🍚</div>
+                <div class="crop-details">
+                    <div style="display:flex; justify-content:space-between;">
+                        <h3>Basmati Rice</h3>
+                        <span class="trend-up"><i data-lucide="trending-up" size="16"></i> +8%</span>
+                    </div>
+                    <p style="color: var(--gray); font-size: 0.875rem;">Mandi: Karnal, HR</p>
+                    <div class="crop-price">₹4,200 <span style="font-size:1rem; color:var(--gray); font-weight:400;">/
+                            quintal</span></div>
+                    <button class="btn btn-primary" onclick="sellItem(this)" style="width:100%; margin-top:1rem;">Sell
+                        Now</button>
+                </div>
+            </div>
+
+            <div class="crop-card" data-category="grains">
+                <div class="crop-img" style="background: #fef9c3;">🌽</div>
+                <div class="crop-details">
+                    <div style="display:flex; justify-content:space-between;">
+                        <h3>Maize (Corn)</h3>
+                        <span class="trend-down"><i data-lucide="trending-down" size="16"></i> -1%</span>
+                    </div>
+                    <p style="color: var(--gray); font-size: 0.875rem;">Mandi: Purnia, BR</p>
+                    <div class="crop-price">₹2,100 <span style="font-size:1rem; color:var(--gray); font-weight:400;">/
+                            quintal</span></div>
+                    <button class="btn btn-primary" onclick="sellItem(this)" style="width:100%; margin-top:1rem;">Sell
+                        Now</button>
+                </div>
+            </div>
+
+            <!-- Fruits -->
+            <div class="crop-card" data-category="fruits">
+                <div class="crop-img" style="background: white; padding: 0;">
+                    <img src="images/grapes.png" alt="Grapes" style="width: 100%; height: 100%; object-fit: contain;">
+                </div>
+                <div class="crop-details">
+                    <div style="display:flex; justify-content:space-between;">
+                        <h3>Grapes (Black)</h3>
+                        <span class="trend-down"><i data-lucide="trending-down" size="16"></i> -1%</span>
+                    </div>
+                    <p style="color: var(--gray); font-size: 0.875rem;">Mandi: Nashik, MH</p>
+                    <div class="crop-price">₹6,500 <span style="font-size:1rem; color:var(--gray); font-weight:400;">/
+                            quintal</span></div>
+                    <button class="btn btn-primary" onclick="sellItem(this)" style="width:100%; margin-top:1rem;">Sell
+                        Now</button>
+                </div>
+            </div>
+
+            <div class="crop-card" data-category="fruits">
+                <div class="crop-img" style="background: white; padding: 0;">
+                    <img src="images/mango.png" alt="Mango" style="width: 100%; height: 100%; object-fit: contain;">
+                </div>
+                <div class="crop-details">
+                    <div style="display:flex; justify-content:space-between;">
+                        <h3>Mango (Alphonso)</h3>
+                        <span class="trend-up"><i data-lucide="trending-up" size="16"></i> +12%</span>
+                    </div>
+                    <p style="color: var(--gray); font-size: 0.875rem;">Mandi: Ratnagiri, MH</p>
+                    <div class="crop-price">₹12,000 <span style="font-size:1rem; color:var(--gray); font-weight:400;">/
+                            quintal</span></div>
+                    <button class="btn btn-primary" onclick="sellItem(this)" style="width:100%; margin-top:1rem;">Sell
+                        Now</button>
+                </div>
+            </div>
+
+            <div class="crop-card" data-category="fruits">
+                <div class="crop-img" style="background: white; padding: 0;">
+                    <img src="images/banana.png" alt="Banana" style="width: 100%; height: 100%; object-fit: contain;">
+                </div>
+                <div class="crop-details">
+                    <div style="display:flex; justify-content:space-between;">
+                        <h3>Banana (Robusta)</h3>
+                        <span class="trend-up"><i data-lucide="trending-up" size="16"></i> +2%</span>
+                    </div>
+                    <p style="color: var(--gray); font-size: 0.875rem;">Mandi: Jalgaon, MH</p>
+                    <div class="crop-price">₹1,400 <span style="font-size:1rem; color:var(--gray); font-weight:400;">/
+                            quintal</span></div>
+                    <button class="btn btn-primary" onclick="sellItem(this)" style="width:100%; margin-top:1rem;">Sell
+                        Now</button>
+                </div>
+            </div>
+
+            <!-- Pulses -->
+            <div class="crop-card" data-category="pulses">
+                <div class="crop-img" style="background: #fff1f2;">🥘</div>
+                <div class="crop-details">
+                    <div style="display:flex; justify-content:space-between;">
+                        <h3>Toor Dal</h3>
+                        <span class="trend-up"><i data-lucide="trending-up" size="16"></i> +4%</span>
+                    </div>
+                    <p style="color: var(--gray); font-size: 0.875rem;">Mandi: Gulbarga, KA</p>
+                    <div class="crop-price">₹9,800 <span style="font-size:1rem; color:var(--gray); font-weight:400;">/
+                            quintal</span></div>
+                    <button class="btn btn-primary" onclick="sellItem(this)" style="width:100%; margin-top:1rem;">Sell
+                        Now</button>
+                </div>
+            </div>
+
+            <div class="crop-card" data-category="pulses">
+                <div class="crop-img" style="background: #ecfdf5;">🟢</div>
+                <div class="crop-details">
+                    <div style="display:flex; justify-content:space-between;">
+                        <h3>Moong Dal</h3>
+                        <span class="trend-down"><i data-lucide="trending-down" size="16"></i> -3%</span>
+                    </div>
+                    <p style="color: var(--gray); font-size: 0.875rem;">Mandi: Medta City, RJ</p>
+                    <div class="crop-price">₹7,200 <span style="font-size:1rem; color:var(--gray); font-weight:400;">/
+                            quintal</span></div>
+                    <button class="btn btn-primary" onclick="sellItem(this)" style="width:100%; margin-top:1rem;">Sell
+                        Now</button>
+                </div>
+            </div>
+
+            <div class="crop-card" data-category="pulses">
+                <div class="crop-img" style="background: #fffbeb;">🟤</div>
+                <div class="crop-details">
+                    <div style="display:flex; justify-content:space-between;">
+                        <h3>Chickpeas (Chana)</h3>
+                        <span class="trend-up"><i data-lucide="trending-up" size="16"></i> +1%</span>
+                    </div>
+                    <p style="color: var(--gray); font-size: 0.875rem;">Mandi: Latur, MH</p>
+                    <div class="crop-price">₹5,400 <span style="font-size:1rem; color:var(--gray); font-weight:400;">/
+                            quintal</span></div>
+                    <button class="btn btn-primary" onclick="sellItem(this)" style="width:100%; margin-top:1rem;">Sell
+                        Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/chatbot.js"></script>
+    <script>
+        lucide.createIcons();
+
+        function filterCrops(category, btnElement) {
+            // Update Active Chip
+            document.querySelectorAll('.filter-chip').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+
+            // Filter Grid
+            const cards = document.querySelectorAll('.crop-card');
+            cards.forEach(card => {
+                const cardCategory = card.getAttribute('data-category');
+                if (category === 'all' || cardCategory === category) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function sellItem(btn) {
+            // Visual feedback
+            const originalText = btn.innerText;
+            btn.innerText = "Listing Created!";
+            btn.style.backgroundColor = "#2E7D32"; // Green success
+            btn.disabled = true;
+
+            alert("Success! Your sell request has been sent to the buyer. You will receive a call shortly.");
+
+            // Reset after a few seconds (for demo purposes)
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.backgroundColor = "";
+                btn.disabled = false;
+            }, 3000);
+        }
+    </script>
+</body>
+
+</html>

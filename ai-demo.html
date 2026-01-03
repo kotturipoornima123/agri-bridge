@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Advisory Demo | AgriBridge</title>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            background: linear-gradient(rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.9)), url('images/farmer-bg.png');
+            background-size: cover;
+            background-position: center;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-container {
+            flex: 1;
+            max-width: 800px;
+            margin: 2rem auto;
+            width: 100%;
+            background: white;
+            border-radius: 1rem;
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 1.5rem;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            background-color: #f8fafc;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 1rem 1.5rem;
+            border-radius: 1rem;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .message.ai {
+            background: white;
+            border: 1px solid #e2e8f0;
+            align-self: flex-start;
+            border-bottom-left-radius: 0.25rem;
+        }
+
+        .message.user {
+            background: var(--primary);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0.25rem;
+        }
+
+        .chat-input-area {
+            padding: 1.5rem;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 1rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.5rem;
+            resize: none;
+            height: 50px;
+            font-family: inherit;
+        }
+
+        .listening {
+            background-color: #ef4444 !important;
+            color: white !important;
+            border-color: #ef4444 !important;
+            animation: pulse-red 1.5s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+            }
+        }
+
+        .typing-indicator {
+            font-size: 0.875rem;
+            color: var(--gray);
+            margin-bottom: 0.5rem;
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .suggestions-container {
+            padding: 0.5rem 1.5rem;
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .suggestion-chip {
+            padding: 0.5rem 1rem;
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            color: var(--primary);
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .suggestion-chip:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .chat-input-area {
+            padding: 1rem 1.5rem;
+            background: white;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn-mic {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            border: none;
+            color: var(--dark);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .btn-mic:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-mic.listening {
+            background: #ef4444;
+            color: white;
+            animation: pulse-red 1.5s infinite;
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .chat-input {
+            width: 100%;
+            padding: 0.75rem 3rem 0.75rem 1rem;
+            border-radius: 2rem;
+            border: 1px solid #cbd5e1;
+            font-family: inherit;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.1);
+        }
+
+        .btn-send {
+            position: absolute;
+            right: 0.5rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-send:hover {
+            background: #1b5e20;
+        }
+
+        /* Avatar & Message Tweaks */
+        .message-row {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            align-items: flex-end;
+        }
+
+        .message-row.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .avatar.ai {
+            background: #e0f2f1;
+            color: var(--primary);
+        }
+
+        .avatar.user {
+            background: #e3f2fd;
+            color: var(--secondary);
+        }
+
+        .language-select {
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            border: 1px solid #cbd5e1;
+            margin-right: 1rem;
+            font-family: inherit;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar" style="position: relative;">
+        <div class="container nav-container">
+            <a href="index.html" class="logo">
+                <i data-lucide="sprout"></i>
+                <span>Agri<span style="color: var(--secondary);">Bridge</span></span>
+            </a>
+            <div style="display: flex; align-items: center;">
+                <select id="langSelect" class="language-select" onchange="changeLanguage()">
+                    <option value="en-US">English</option>
+                    <option value="te-IN">Telugu (తెలుగు)</option>
+                    <option value="hi-IN">Hindi (हिंदी)</option>
+                </select>
+                <a href="index.html" class="btn btn-secondary">Exit Demo</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="chat-container">
+        <div class="chat-header">
+            <div style="display: flex; gap: 0.75rem;">
+                <i data-lucide="bot"></i>
+                <div>
+                    <h3 style="margin:0; font-size: 1.125rem;">AgriBridge Assistant</h3>
+                    <span style="font-size: 0.75rem; opacity: 0.9;">Online • Ready to help</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chatbox">
+            <!-- Initial message will be set by JS -->
+        </div>
+
+        <div class="suggestions-container" id="suggestions">
+            <!-- Chips injected by JS -->
+        </div>
+
+        <div class="chat-input-area">
+            <button class="btn-mic" id="micBtn" title="Speak to AI" onclick="toggleMic()">
+                <i data-lucide="mic"></i>
+            </button>
+            <div class="input-wrapper">
+                <input type="text" class="chat-input" id="userInput" placeholder="Ask about crops..."
+                    onkeypress="handleKeyPress(event)">
+                <button class="btn-send" onclick="sendMessage()"><i data-lucide="send"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        const chatbox = document.getElementById('chatbox');
+        const userInput = document.getElementById('userInput');
+        const langSelect = document.getElementById('langSelect');
+        const synth = window.speechSynthesis;
+        let recognition;
+        let currentLang = 'en-US';
+
+        // Knowledge Base in multiple languages
+        const knowledgeBase = {
+            'en-US': {
+                greetings: ["Hello! I am AgriBridge AI. Ask me about crops, pests, prices, or government schemes.", "Welcome! I can help you with farming advice. What's on your mind?", "Namaste! How can I assist your farming journey today?"],
+                prices: [
+                    "🍅 **Tomato**: ₹25/kg (Trending Up 🔼). Best mandi: Kolar.",
+                    "🧅 **Onion**: ₹18/kg (Stable). Best mandi: Lasalgaon.",
+                    "🌾 **Wheat**: ₹2,275/quintal (MSP). Market demand is high.",
+                    "🥔 **Potato**: ₹12/kg. Prices are expected to rise next week.",
+                    "🥚 **Cotton**: ₹6,000/quintal. Good time to sell."
+                ],
+                weather: [
+                    "🌧️ **Rain Alert**: Heavy rain expected in 48 hours. Secure your harvested crops.",
+                    "☀️ **Sunny**: Dry spell for next 3 days. Good time for spraying pesticides.",
+                    "🌡️ **Temperature**: High of 34°C. Ensure irrigation for young saplings."
+                ],
+                pests: [
+                    "🐛 **Stem Borer**: Use Cartap Hydrochloride 4G @ 10kg/acre.",
+                    "🍂 **Early Blight (Yellow Leaves)**: Spray Mancozeb @ 2.5g/liter of water.",
+                    "🐜 **Termites**: Treat soil with Chlorpyriphos 20 EC.",
+                    "🦠 **Leaf Curl**: Control whiteflies using Imidacloprid."
+                ],
+                soil: [
+                    "🧪 **Soil Health**: Add 2 tons of vermicompost per acre for better yield.",
+                    "🔴 **Red Soil**: Best for Groundnut and Cotton. adding Gypsum helps.",
+                    "⚫ **Black Soil**: Excellent for Cotton and Soybeans. Ensure drainage."
+                ],
+                schemes: [
+                    "📜 **PM-KISAN**: Get ₹6000/year. Check status at pmkisan.gov.in",
+                    "💳 **Kisan Credit Card (KCC)**: Low interest loans (4%). Apply via our Finance tab.",
+                    "💧 **PM Krishi Sinchai**: Subsidy available for drip irrigation (up to 90%)."
+                ],
+                default: "I'm not sure about that yet. Try asking about **'Tomato Price'**, **'Pesticide for Worms'**, **'Loan Schemes'**, or **'Weather'**.",
+                suggestions: ["🍅 Tomato Price?", "🐛 Pest Control", "📜 PM Kisan Scheme", "🧪 Soil Test"]
+            },
+            'te-IN': {
+                greetings: ["నమస్కారం! నేను అగ్రిబ్రిడ్జ్ AI. పంటలు, తెగుళ్లు, ధరలు లేదా ప్రభుత్వ పథకాల గురించి నన్ను అడగండి.", "రైతు బిడ్డకు స్వాగతం! వ్యవసాయ సలహాల కోసం నేను సిద్ధం."],
+                prices: [
+                    "🍅 **టమోటా**: కిలోకు ₹25 (పెరుగుతోంది 🔼). కోలార్ మార్కెట్ మంచిది.",
+                    "🧅 **ఉల్లి**: కిలోకు ₹18. లాసల్గావ్ మార్కెట్.",
+                    "🌾 **గోధుమ**: క్వింటాల్‌కు ₹2,275 (MSP). డిమాండ్ బాగుంది.",
+                    "🥔 **బంగాళాదుంప**: కిలోకు ₹12. వచ్చే వారం ధరలు పెరిగే అవకాశం."
+                ],
+                weather: [
+                    "🌧️ **వర్ష సూచన**: రాబోయే 48 గంటల్లో భారీ వర్షం. కోసిన పంటను భద్రపరచండి.",
+                    "☀️ **ఎండ**: 3 రోజులు పొడిగా ఉంటుంది. మందులు పిచికారీ చేయడానికి మంచి సమయం.",
+                    "🌡️ **ఉష్ణోగ్రత**: 34°C. చిన్న మొక్కలకు నీరు పెట్టండి."
+                ],
+                pests: [
+                    "🐛 **కాండం తొలిచే పురుగు**: ఎకరానికి 10 కిలోల కార్టాప్ హైడ్రోక్లోరైడ్ 4G వాడండి.",
+                    "🍂 **ఆకు మచ్చ తెగులు**: నీటిలో మాంకోజెబ్ (2.5 గ్రా/లీ) కలిపి పిచికారీ చేయండి.",
+                    "🦠 **ఆకు ముడత**: ఇమిడాక్లోప్రిడ్ వాడి తెల్ల దోమను నివారించండి."
+                ],
+                soil: [
+                    "🧪 **మట్టి ఆరోగ్యం**: ఎకరానికి 2 టన్నుల వర్మీకంపోస్ట్ వాడితే దిగుబడి పెరుగుతుంది.",
+                    "🔴 **ఎర్ర నేల**: వేరుశెనగ మరియు పత్తికి మంచిది. జిప్సం కలపండి."
+                ],
+                schemes: [
+                    "📜 **PM-KISAN**: ఏడాదికి ₹6000 పొందండి. pmkisan.gov.in లో చూడండి.",
+                    "💳 **Kishan Credit Card**: తక్కువ వడ్డీ (4%) రుణాలు. మా ఫైనాన్స్ ట్యాబ్ ద్వారా అప్లై చేయండి."
+                ],
+                default: "క్షమించండి, నాకు అది అర్థం కాలేదు. దయచేసి **'టమోటా ధర'**, **'తెగులు మందు'**, లేదా **'రుణ పథకాలు'** గురించి అడగండి.",
+                suggestions: ["🍅 టమోటా ధర?", "🐛 తెగులు నివారణ", "📜 రైతు బంధు?", "🧪 మట్టి పరీక్ష"]
+            },
+            'hi-IN': {
+                greetings: ["नमस्ते! मैं एग्रीब्रिज एआई हूं। मुझसे फसल, कीट, भाव या सरकारी योजनाओं के बारे में पूछें।", "स्वागत है किसान भाई! मैं आपकी क्या सहायता कर सकता हूँ?"],
+                prices: [
+                    "🍅 **टमाटर**: ₹25/किलो (ऊपर जा रहा है 🔼)।",
+                    "🧅 **प्याज**: ₹18/किलो (स्थिर)।",
+                    "🌾 **गेहूं**: ₹2,275/क्विंटल (MSP)। मांग अच्छी है।",
+                    "🥚 **कपास**: ₹6,000/क्विंटल। बेचने का अच्छा समय।"
+                ],
+                weather: [
+                    "🌧️ **बारिश अलर्ट**: अगले 48 घंटों में भारी बारिश की संभावना। कटी हुई फसल को ढक दें।",
+                    "☀️ **धूप**: 3 दिनों तक मौसम साफ रहेगा। कीटनाशक छिड़कने के लिए अच्छा समय।",
+                    "🌡️ **तापमान**: 34°C। पौधों की सिंचाई करें।"
+                ],
+                pests: [
+                    "🐛 **तना छेदक (Stem Borer)**: कार्टाप हाइड्रोक्लोराइड 4G @ 10kg/एकड़ का प्रयोग करें।",
+                    "🍂 **झुलसा रोग (Blight)**: मैनकोजेब 2.5 ग्राम/लीटर पानी में मिलाकर छिड़कें।",
+                    "🐜 **दीमक**: क्लोरपायरीफॉस 20 EC का प्रयोग करें।"
+                ],
+                soil: [
+                    "🧪 **मृदा स्वास्थ्य**: अच्छी उपज के लिए प्रति एकड़ 2 टन वर्मीकम्पोस्ट डालें।",
+                    "🔴 **लाल मिट्टी**: मूंगफली और कपास के लिए सर्वोत्तम। जिप्सम डालें।"
+                ],
+                schemes: [
+                    "📜 **PM-KISAN**: ₹6000/वर्ष प्राप्त करें। pmkisan.gov.in पर चेक करें।",
+                    "💳 **किसान क्रेडिट कार्ड**: कम ब्याज (4%) वाले ऋण। हमारे फाइनेंस टैब से आवेदन करें।"
+                ],
+                default: "मुझे इसके बारे में पक्का नहीं पता। कृपया **'टमाटर भाव'**, **'कीट नियंत्रण'**, **'लोन'**, या **'मौसम'** के बारे में पूछें।",
+                suggestions: ["🍅 टमाटर भाव?", "🐛 कीट नियंत्रण", "📜 PM किसान योजना", "🧪 मिट्टी जांच"]
+            }
+        };
+
+        function changeLanguage() {
+            currentLang = langSelect.value;
+            chatbox.innerHTML = '';
+
+            // Render Suggestions
+            renderSuggestions();
+
+            // Reset intro message
+            const intro = pick(knowledgeBase[currentLang].greetings);
+            appendMessage(intro, 'ai');
+            speak(intro);
+
+            // Update placeholders
+            if (currentLang === 'te-IN') userInput.placeholder = "పంటలు, వ్యాధులు లేదా ధరల గురించి అడగండి...";
+            else if (currentLang === 'hi-IN') userInput.placeholder = "फसल, रोग या कीमतों के बारे में पूछें...";
+            else userInput.placeholder = "Ask about crops, diseases, or prices...";
+
+            // Update recognition lang
+            if (recognition) recognition.lang = currentLang;
+        }
+
+        // Initialize Speech Recognition
+        if ('webkitSpeechRecognition' in window) {
+            recognition = new webkitSpeechRecognition();
+            recognition.continuous = false;
+            recognition.lang = currentLang;
+
+            recognition.onstart = function () {
+                userInput.placeholder = currentLang === 'te-IN' ? "Vinipistundi..." : "Listening...";
+                document.getElementById('micBtn').classList.add('listening');
+            };
+
+            recognition.onend = function () {
+                document.getElementById('micBtn').classList.remove('listening');
+            };
+
+            recognition.onresult = function (event) {
+                const transcript = event.results[0][0].transcript;
+                userInput.value = transcript;
+                sendMessage();
+            };
+        } else {
+            console.log("Web Speech API not supported");
+        }
+
+        function toggleMic() {
+            if (recognition) {
+                recognition.lang = currentLang; // Ensure correct lang
+                recognition.start();
+            } else {
+                alert("Voice input is not supported in this browser. Try Chrome.");
+            }
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            appendMessage(text, 'user');
+            userInput.value = '';
+
+            showTypingIndicator();
+            setTimeout(() => {
+                hideTypingIndicator();
+                const response = getSmartAIResponse(text);
+                appendMessage(response, 'ai');
+                speak(response);
+            }, 1000);
+        }
+
+        function renderSuggestions() {
+            const container = document.getElementById('suggestions');
+            container.innerHTML = '';
+            const chips = knowledgeBase[currentLang].suggestions;
+
+            chips.forEach(text => {
+                const btn = document.createElement('button');
+                btn.className = 'suggestion-chip';
+                btn.innerText = text;
+                btn.onclick = () => {
+                    userInput.value = text;
+                    sendMessage();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function appendMessage(text, sender) {
+            const row = document.createElement('div');
+            row.className = `message-row ${sender}`;
+
+            // Icon logic
+            const iconName = sender === 'ai' ? 'bot' : 'user';
+
+            // Handle markdown bold
+            const formattedText = text.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+
+            row.innerHTML = `
+                <div class="avatar ${sender}">
+                    <i data-lucide="${iconName}" size="18"></i>
+                </div>
+                <div class="message ${sender}">${formattedText}</div>
+            `;
+
+            chatbox.appendChild(row);
+            lucide.createIcons();
+            chatbox.scrollTop = chatbox.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            const div = document.createElement('div');
+            div.className = 'typing-indicator';
+            div.id = 'typing';
+            div.style.marginLeft = "3rem"; // align with bubble
+            div.innerText = 'AgriBridge AI is typing...';
+            div.style.display = 'block';
+            chatbox.appendChild(div);
+        }
+
+        function hideTypingIndicator() {
+            const typing = document.getElementById('typing');
+            if (typing) typing.remove();
+        }
+
+        function speak(text) {
+            if (synth.speaking) {
+                console.error('speechSynthesis.speaking');
+                return;
+            }
+            if (text !== '') {
+                // Strip markdown for speech
+                const speechText = text.replace(/\*/g, '').replace(/🔼/g, '').replace(/💰/g, '');
+                const utterThis = new SpeechSynthesisUtterance(speechText);
+                utterThis.lang = currentLang; // Critical for proper accent/engine
+                synth.speak(utterThis);
+            }
+        }
+
+        function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+        function getSmartAIResponse(input) {
+            const lowerInput = input.toLowerCase();
+            const kb = knowledgeBase[currentLang];
+
+            // Helper to check multiple keywords
+            const has = (words) => words.some(w => lowerInput.includes(w));
+
+            // Logic Tree
+            // 1. Pests & Diseases
+            if (has(['pest', 'worm', 'insect', 'disease', 'leaf', 'yellow', 'blight', 'virus', 'పురుగు', 'తెగులు', 'మచ్చ', 'कीट', 'रोग', 'कीड़ा'])) {
+                return pick(kb.pests);
+            }
+
+            // 2. Weather
+            if (has(['weather', 'rain', 'storm', 'sun', 'temp', 'forecast', 'వాతావరణం', 'వర్షం', 'ఎండ', 'मौसम', 'बारिश', 'धूप'])) {
+                return pick(kb.weather);
+            }
+
+            // 3. Soil & Fertilizers
+            if (has(['soil', 'fertilizer', 'urea', 'compost', 'land', 'mud', 'మట్టి', 'ఎరువు', 'मिट्टी', ' खाद'])) {
+                return pick(kb.soil);
+            }
+
+            // 4. Schemes & Finance
+            if (has(['scheme', 'loan', 'credit', 'kcc', 'money', 'gov', 'subsidy', 'scheme', 'పథకం', 'రుణం', 'డబ్బు', 'యोजना', 'लोन', 'पैसा'])) {
+                return pick(kb.schemes);
+            }
+
+            // 5. Prices (Default fallback to price if crop name mentioned)
+            if (has(['price', 'cost', 'rate', 'market', 'sell', 'buy', 'ధర', 'మార్కెట్', 'भाव', 'कीमत', 'tomato', 'potato', 'onion', 'wheat', 'rice', 'టమోటా', 'ఉల్లి', 'टमाटर', 'प्याज'])) {
+                return pick(kb.prices);
+            }
+
+            // 6. Generic/Greeting
+            if (has(['hi', 'hello', 'hey', 'namaste', 'morning'])) {
+                return pick(kb.greetings);
+            }
+
+            return kb.default;
+        }
+
+        // Init
+        window.onload = function () {
+            renderSuggestions();
+            // Send initial greeting
+            const intro = pick(knowledgeBase[currentLang].greetings);
+            appendMessage(intro, 'ai');
+        };
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | AgriBridge</title>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            font-family: 'Inter', sans-serif;
+            background: white;
+            overflow: hidden;
+            /* Prevent scroll */
+        }
+
+        /* LEFT SIDE: Visuals */
+        .login-visual {
+            flex: 1.2;
+            background: linear-gradient(rgba(46, 125, 50, 0.8), rgba(25, 118, 210, 0.6)), url('images/farmer-bg.png');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 4rem;
+            color: white;
+            position: relative;
+        }
+
+        .visual-content h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+        }
+
+        .visual-content p {
+            font-size: 1.25rem;
+            opacity: 0.9;
+            max-width: 400px;
+        }
+
+        .testimonial {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            border-left: 4px solid #4ADE80;
+        }
+
+        .testimonial-text {
+            font-style: italic;
+            margin-bottom: 1rem;
+            opacity: 0.95;
+        }
+
+        .testimonial-author {
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* RIGHT SIDE: Form */
+        .login-form-container {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background: white;
+            position: relative;
+        }
+
+        .login-content {
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .logo-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            margin-bottom: 2rem;
+        }
+
+        .form-header {
+            margin-bottom: 2.5rem;
+        }
+
+        .form-header h2 {
+            font-size: 2rem;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-header p {
+            color: #6b7280;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 500;
+            font-size: 0.875rem;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 0.75rem;
+            font-family: inherit;
+            font-size: 1rem;
+            transition: all 0.2s;
+            color: #000000 !important;
+            /* Force Black Text */
+            background-color: #ffffff !important;
+        }
+
+        .input-field::placeholder {
+            color: #9ca3af !important;
+            opacity: 1;
+        }
+
+        .input-field:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 4px 12px rgba(46, 125, 50, 0.1);
+        }
+
+        .btn-primary-lg {
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+
+        .btn-primary-lg:hover {
+            background: #1b5e20;
+        }
+
+        .btn-primary-lg:active {
+            transform: scale(0.98);
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            color: #9ca3af;
+            font-size: 0.875rem;
+            margin: 1.5rem 0;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .divider span {
+            padding: 0 1rem;
+        }
+
+        .social-btn {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db;
+            border-radius: 0.75rem;
+            background: white;
+            color: #374151;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .social-btn:hover {
+            background: #f9fafb;
+        }
+
+        .otp-switch {
+            color: var(--primary);
+            font-size: 0.875rem;
+            font-weight: 500;
+            float: right;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .otp-switch:hover {
+            text-decoration: underline;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+                height: auto;
+                overflow: auto;
+            }
+
+            .login-visual {
+                min-height: 250px;
+                padding: 2rem;
+                flex: none;
+            }
+
+            .visual-content h1 {
+                font-size: 2rem;
+            }
+
+            .testimonial {
+                display: none;
+            }
+
+            .login-form-container {
+                padding: 2rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LEFT SIDE -->
+    <div class="login-visual">
+        <div class="visual-content">
+            <h1>Grow Better.<br>Sell Smarter.</h1>
+            <p>Join India's fastest growing community of tech-enabled farmers.</p>
+        </div>
+        <div class="testimonial">
+            <p class="testimonial-text">"AgriBridge helped me sell my wheat crop at 20% higher than local mandi prices.
+                The AI advice is a lifesaver!"</p>
+            <div class="testimonial-author">
+                <i data-lucide="check-circle" size="16"></i> Verified Farmer
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="login-form-container">
+        <div class="login-content">
+            <a href="index.html" class="logo-link">
+                <i data-lucide="sprout"></i> AgriBridge
+            </a>
+
+            <div class="form-header">
+                <h2>Welcome Back</h2>
+                <p>Please enter your details to sign in</p>
+            </div>
+
+            <form onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <label>Mobile Number</label>
+                    <input type="tel" id="mobileInput" class="input-field" placeholder="Enter mobile number"
+                        pattern="[0-9]*" required>
+                </div>
+
+                <div class="input-group" id="passGroup">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                        <label style="margin:0;">Password</label>
+                        <span class="otp-switch" onclick="toggleOTP()">Login via OTP?</span>
+                    </div>
+                    <div style="position: relative;">
+                        <input type="password" id="passwordInput" class="input-field" placeholder="••••••••" required
+                            style="padding-right: 2.5rem;">
+                        <i data-lucide="eye" id="togglePass" onclick="togglePasswordVisibility()"
+                            style="position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); cursor: pointer; color: #9ca3af; width: 20px;"></i>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary-lg" id="loginBtn">Sign In</button>
+            </form>
+
+            <div class="divider"><span>OR</span></div>
+
+            <button class="social-btn">
+                <img src="https://www.svgrepo.com/show/475656/google-color.svg" width="20" alt="">
+                Continue with Google
+            </button>
+
+            <p style="text-align: center; margin-top: 2rem; color: #6b7280; font-size: 0.875rem;">
+                Don't have an account? <a href="#"
+                    style="color: var(--primary); font-weight: 600; text-decoration: none;">Register Now</a>
+            </p>
+        </div>
+    </div>
+
+    <script src="js/chatbot.js"></script>
+    <script>
+        lucide.createIcons();
+        let isOtpMode = false;
+
+        function toggleOTP() {
+            const passGroup = document.getElementById('passGroup');
+            const toggleText = passGroup.querySelector('.otp-switch');
+            const input = document.getElementById('passwordInput');
+            const eyeIcon = document.getElementById('togglePass');
+            const loginBtn = document.getElementById('loginBtn');
+
+            isOtpMode = !isOtpMode;
+
+            if (isOtpMode) {
+                input.type = "text";
+                input.placeholder = "Enter 6-digit Code";
+                input.value = "";
+                input.setAttribute('maxlength', '6');
+                // Hide eye icon in OTP mode
+                if (eyeIcon) eyeIcon.style.display = 'none';
+
+                toggleText.innerText = "Use Password?";
+                loginBtn.innerText = "Send OTP & Verify";
+                input.focus();
+            } else {
+                input.type = "password";
+                input.placeholder = "••••••••";
+                input.removeAttribute('maxlength');
+                // Show eye icon
+                if (eyeIcon) eyeIcon.style.display = 'block';
+
+                toggleText.innerText = "Login via OTP?";
+                loginBtn.innerText = "Sign In";
+            }
+        }
+
+        function togglePasswordVisibility() {
+            const input = document.getElementById('passwordInput');
+            const icon = document.getElementById('togglePass');
+
+            if (input.type === "password") {
+                input.type = "text";
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                input.type = "password";
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const btn = document.getElementById('loginBtn');
+            btn.innerText = "Success! Redirecting...";
+            btn.style.background = "#2E7D32";
+            setTimeout(() => {
+                window.location.href = 'marketplace.html';
+            }, 1000);
+        }
+    </script>
+</body>
+
+</html>
